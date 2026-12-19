@@ -1,7 +1,7 @@
 import "server-only";
 import Database from "better-sqlite3";
 import path from "node:path";
-import { DATA_DIR } from "./env";
+import { DATA_DIR, ensureDataDirs } from "./env";
 
 declare global {
   // eslint-disable-next-line no-var
@@ -9,6 +9,7 @@ declare global {
 }
 
 function open() {
+  ensureDataDirs();
   const db = new Database(path.join(DATA_DIR, "relay.db"));
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");

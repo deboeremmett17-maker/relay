@@ -1,0 +1,27 @@
+# One-click deploy to Render: https://render.com/deploy?repo=https://github.com/deboeremmett17-maker/relay
+# Relay needs an always-on instance with a persistent disk (database, uploads),
+# so it uses the Starter plan. Free instances sleep and lose their files.
+services:
+  - type: web
+    name: relay
+    runtime: node
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /login
+    autoDeploy: true
+    disk:
+      name: relay-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATA_DIR
+        value: /var/data
+      - key: APP_PASSWORD
+        sync: false # Render asks you for this when you deploy
+      - key: APP_SECRET
+        generateValue: true
+      - key: DEMO_MODE
+        value: "true"

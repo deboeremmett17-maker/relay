@@ -9,7 +9,15 @@ function bool(v: string | undefined, fallback: boolean) {
 }
 
 export const DATA_DIR = path.resolve(/* turbopackIgnore: true */ process.env.DATA_DIR || "./data");
-fs.mkdirSync(path.join(DATA_DIR, "uploads"), { recursive: true });
+
+/**
+ * Creates the data folders on first use. This is deliberately not done at
+ * import time: hosts such as Render attach the persistent disk only when the
+ * app runs, not during the build, which imports these modules.
+ */
+export function ensureDataDirs() {
+  fs.mkdirSync(path.join(DATA_DIR, "uploads"), { recursive: true });
+}
 
 /**
  * The app secret signs sessions and media URLs and derives the token
@@ -23,13 +31,15 @@ function loadSecret(): string {
   const file = path.join(DATA_DIR, ".app-secret");
   if (fs.existsSync(file)) return fs.readFileSync(file, "utf8").trim();
   const generated = crypto.randomBytes(48).toString("base64url");
+  ensureDataDirs();
   fs.writeFileSync(file, generated, { mode: 0o600 });
   console.warn(`[relay] APP_SECRET not set; generated one in ${file}. Set APP_SECRET in production.`);
   return generated;
 }
 
 export const env = {
-  appUrl: (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, ""),
+  // On Render, RENDER_EXTERNAL_URL is the service's public https address.
+  appUrl: (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000").replace(/\/$/, ""),
   appPassword: process.env.APP_PASSWORD || "",
   appSecret: loadSecret(),
   maxUploadBytes: Number(process.env.MAX_UPLOAD_MB || 1024) * 1024 * 1024,

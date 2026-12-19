@@ -3,7 +3,7 @@ import path from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { NextResponse } from "next/server";
-import { env } from "@/lib/env";
+import { ensureDataDirs, env } from "@/lib/env";
 import { jsonError } from "@/lib/auth";
 import { randomId } from "@/lib/crypto";
 import { ALLOWED_MIME, EXT, UPLOAD_DIR } from "@/lib/media";
@@ -20,6 +20,7 @@ export async function POST(req: Request) {
   if (declared > env.maxUploadBytes) return jsonError(`File is larger than ${Math.round(env.maxUploadBytes / 1048576)} MB.`, 413);
   if (!req.body) return jsonError("Empty upload.");
 
+  ensureDataDirs();
   const id = randomId(16);
   const file = `${id}.${EXT[mime]}`;
   const dest = path.join(/* turbopackIgnore: true */ UPLOAD_DIR, file);
