@@ -12,7 +12,19 @@ Relay publishes to Instagram, Facebook, TikTok, X, LinkedIn, Pinterest and YouTu
 - **Security:** OAuth tokens are encrypted at rest with AES-256-GCM and never sent to the browser. API secrets live only in server environment variables. Media URLs given to platforms are signed and expire.
 - Light and dark mode, and responsive layouts for desktop, tablet and phone.
 
-## Quick start
+## Open Relay with one click
+
+1. Install **Node.js 22 or newer** (the LTS version from [nodejs.org](https://nodejs.org)). You only do this once.
+2. Download this repository (green **Code** button → **Download ZIP**, then unzip it) or clone it.
+3. Double-click the launcher for your computer:
+   - **Mac:** `Start Relay.command`. The first time, macOS may warn that it's from an unidentified developer: right-click it, choose **Open**, then **Open** again.
+   - **Windows:** `Start Relay.bat`. If SmartScreen appears, click **More info → Run anyway**.
+
+Relay opens in your browser. The first run installs everything (about a minute) and shows your **password** in the launcher window, which is also saved in `.env.local`. After that it starts in a few seconds. If Relay is already running, the button just opens it again.
+
+Keep the launcher window open while you use Relay; close it to stop Relay. Scheduled posts only go out while it's running. From a terminal, `npm run app` does the same thing.
+
+## Quick start (developers)
 
 Requires Node.js 22 or later.
 
